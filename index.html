@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno NOC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c0b;
+  --shell:#0e1412;
+  --panel:#141b18;
+  --raised:#1a231f;
+  --field:#101614;
+  --line:rgba(226,240,234,.08);
+  --line-strong:rgba(226,240,234,.14);
+  --text:#e6efeb;
+  --text-2:#a3b2ac;
+  --muted:#6c7c76;
+  --accent:#3fdc9c;
+  --accent-ink:#06261a;
+  --accent-soft:rgba(63,220,156,.12);
+  --danger:#e8857c;
+  --danger-soft:rgba(232,133,124,.1);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+svg{display:block}
+
+/* Shell */
+.shell{display:grid;grid-template-columns:72px 1fr;min-height:100vh;max-width:1480px;margin:0 auto;padding:16px;gap:16px}
+.rail{position:sticky;top:16px;height:calc(100vh - 32px);background:var(--shell);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--raised);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:20px;color:var(--accent)}
+.rail a{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted);text-decoration:none;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.rail a:hover{color:var(--text);background:var(--raised)}
+.rail a.active{color:var(--accent);background:var(--accent-soft)}
+.rail .spacer{flex:1}
+
+main{min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 4px 20px}
+.top h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.shift{display:flex;align-items:center;gap:10px;background:var(--shell);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 12px;font-size:13px;color:var(--text-2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.shift .mono{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0;scroll-margin-top:16px}
+.span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-12{grid-column:span 12}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.head h2{margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}
+.head h2 svg{color:var(--muted)}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* Fields */
+.field{margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+input,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input:hover,textarea:hover{border-color:var(--line-strong)}
+input:focus,textarea:focus{border-color:rgba(63,220,156,.5);background:#0c1210}
+input[type=date]{color-scheme:dark;font-family:var(--mono);font-size:13px}
+textarea{min-height:88px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:9px 14px;font-weight:600;font-size:13px;cursor:pointer;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .1s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.icon-btn:focus-visible,.day:focus-visible,.rail a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#5ae6ad}
+.btn.ghost{background:var(--raised);border-color:var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--line-strong)}
+.btn.danger{background:transparent;border-color:var(--line);color:var(--danger)}
+.btn.danger:hover{background:var(--danger-soft)}
+.icon-btn{width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.icon-btn:hover{background:var(--danger-soft);color:var(--danger)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Week strip */
+.week{background:var(--shell);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:20px}
+.week-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.week-top strong{font-weight:600;font-size:14px}
+.pill-btn{background:var(--raised);border:1px solid var(--line);color:var(--text-2);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;transition:color .16s var(--ease),border-color .16s var(--ease)}
+.pill-btn:hover{color:var(--text);border-color:var(--line-strong)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{background:transparent;border:1px solid transparent;border-radius:12px;padding:8px 0 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-2);transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+.day:hover{background:var(--raised)}
+.day small{font-size:12px;color:var(--muted)}
+.day b{font-family:var(--mono);font-weight:500;font-size:16px;font-variant-numeric:tabular-nums}
+.day i{width:6px;height:6px;border-radius:50%;background:transparent;margin-top:4px}
+.day.has i{background:var(--accent)}
+.day.today b{color:var(--text)}
+.day.sel{background:var(--accent);color:var(--accent-ink)}
+.day.sel small{color:var(--accent-ink);opacity:.7}
+.day.sel.has i{background:var(--accent-ink)}
+
+/* Profile stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.stat{background:var(--shell);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{display:block;font-family:var(--mono);font-weight:500;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+.stat.lead b{color:var(--accent)}
+
+/* Entries */
+.list{margin-top:20px;border-top:1px solid var(--line)}
+.entry{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}
+.entry-body{flex:1;min-width:0}
+.entry-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.entry strong{font-weight:600}
+.entry p{white-space:pre-wrap;margin:4px 0 0;color:var(--text-2);overflow-wrap:anywhere}
+.tag{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.step{display:block;font-size:12px;color:var(--muted);margin-top:8px}
+.empty{color:var(--muted);font-size:13px;padding:16px 0 0;margin:0}
+
+/* Safety */
+.safety{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.safety p{margin:0;color:var(--text-2);max-width:640px}
+.safety .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+footer{color:var(--muted);font-size:12px;padding:24px 4px 8px}
+
+@media (max-width:1100px){.span-8,.span-4,.span-6{grid-column:span 12}}
+@media (max-width:720px){
+  .shell{grid-template-columns:1fr;padding:12px;padding-bottom:88px}
+  .rail{position:fixed;top:auto;bottom:12px;left:12px;right:12px;height:auto;flex-direction:row;justify-content:space-around;padding:8px;z-index:10}
+  .mark,.rail .spacer{display:none}
+  .top{flex-direction:column;align-items:flex-start}
+  .row{grid-template-columns:1fr}
+  .panel{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Seções">
+    <div class="mark" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+    </div>
+    <a href="#diario" title="Diário de bordo" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></a>
+    <a href="#ambiente" title="Ambiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></a>
+    <a href="#incidentes" title="Incidentes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg></a>
+    <a href="#ferramentas" title="Ferramentas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></a>
+    <a href="#indicadores" title="Indicadores"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></a>
+    <div class="spacer"></div>
+    <a href="#seguranca" title="Segurança e backup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></a>
+  </nav>
+
+  <main>
+    <header class="top">
+      <div>
+        <h1>Caderno NOC</h1>
+        <p>Onboarding, procedimentos e o que aprendi em cada turno</p>
+      </div>
+      <div class="shift"><span class="dot" aria-hidden="true"></span><span id="shiftLabel">Turno não definido</span><span class="mono" id="todayLabel"></span></div>
+    </header>
+
+    <div class="grid">
+      <!-- Diário -->
+      <section class="panel span-8" id="diario">
+        <div class="head">
+          <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/></svg>Diário de bordo</h2>
+          <span class="count" id="notesCount"></span>
+        </div>
+        <div class="week">
+          <div class="week-top">
+            <button class="pill-btn" onclick="shiftWeek(-7)">Semana anterior</button>
+            <strong id="weekLabel"></strong>
+            <button class="pill-btn" onclick="shiftWeek(7)">Próxima semana</button>
+          </div>
+          <div class="days" id="days"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="date">Data</label><input id="date" type="date" onchange="selectDate(this.value)"></div>
+          <div class="field"><label for="subject">Assunto</label><input id="subject" placeholder="Apresentação do NOC"></div>
+        </div>
+        <div class="field"><label for="notes">O que aprendi, dúvidas e próximos passos</label><textarea id="notes" placeholder="Anotações do dia"></textarea></div>
+        <button class="btn primary" onclick="addNote()">Guardar anotação</button>
+        <div class="list" id="notesList"></div>
+      </section>
+
+      <!-- Ambiente -->
+      <section class="panel span-4" id="ambiente">
+        <div class="head"><h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Ambiente</h2></div>
+        <div class="stats">
+          <div class="stat lead"><span>Anotações</span><b id="sNotes">0</b></div>
+          <div class="stat"><span>Procedimentos</span><b id="sIncidents">0</b></div>
+          <div class="stat"><span>Ferramentas</span><b id="sTools">0</b></div>
+          <div class="stat"><span>Siglas</span><b id="sMetrics">0</b></div>
+        </div>
+        <div class="field"><label for="team">Equipe e turno</label><input id="team" placeholder="NOC, turno da noite"></div>
+        <div class="field"><label for="manager">Gestor ou referência</label><input id="manager" placeholder="Nome e função"></div>
+        <div class="field"><label for="contacts">Contatos e canais internos</label><textarea id="contacts" placeholder="Ramal, Teams, canal de suporte"></textarea></div>
+        <div class="actions"><button class="btn ghost" onclick="saveProfile()">Salvar</button><span class="tag" id="profileSaved"></span></div>
+      </section>
+
+      <!-- Incidentes -->
+      <section class="panel span-6" id="incidentes">
+        <div class="head">
+          <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>Incidentes e escalonamento</h2>
+          <span class="count" id="incidentsCount"></span>
+        </div>
+        <div class="field"><label for="incident">Tipo de alerta ou incidente</label><input id="incident" placeholder="Link indisponível, perda de comunicação"></div>
+        <div class="field"><label for="checks">Primeiras verificações</label><textarea id="checks" placeholder="O que verificar antes de escalar"></textarea></div>
+        <div class="field"><label for="escalation">Quando e para quem escalar</label><textarea id="escalation" placeholder="Critérios, equipe responsável, fluxo"></textarea></div>
+        <button class="btn ghost" onclick="addIncident()">Salvar procedimento</button>
+        <div class="list" id="incidents"></div>
+      </section>
+
+      <!-- Ferramentas -->
+      <section class="panel span-6" id="ferramentas">
+        <div class="head">
+          <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Ferramentas</h2>
+          <span class="count" id="toolsCount"></span>
+        </div>
+        <div class="field"><label for="tool">Ferramenta</label><input id="tool" placeholder="Zabbix, Grafana, ITSM"></div>
+        <div class="field"><label for="toolDesc">Para que serve e como acessar</label><textarea id="toolDesc" placeholder="Finalidade e orientações gerais"></textarea></div>
+        <button class="btn ghost" onclick="addTool()">Adicionar ferramenta</button>
+        <div class="list" id="tools"></div>
+      </section>
+
+      <!-- Indicadores -->
+      <section class="panel span-6" id="indicadores">
+        <div class="head">
+          <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Indicadores e siglas</h2>
+          <span class="count" id="metricsCount"></span>
+        </div>
+        <div class="field"><label for="metric">Sigla ou indicador</label><input id="metric" placeholder="SLA, MTTR, MTBF"></div>
+        <div class="field"><label for="metricDesc">Significado e como é usado</label><textarea id="metricDesc" placeholder="Explicação recebida no treinamento"></textarea></div>
+        <button class="btn ghost" onclick="addMetric()">Adicionar indicador</button>
+        <div class="list" id="metrics"></div>
+      </section>
+
+      <!-- Segurança -->
+      <section class="panel span-6" id="seguranca">
+        <div class="head"><h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Segurança e backup</h2></div>
+        <div class="safety">
+          <div>
+            <p>Não registre senhas, tokens, dados pessoais, IPs internos sensíveis, topologia restrita ou informações confidenciais da operação. Use este caderno só para anotações autorizadas e não sensíveis.</p>
+            <p class="hint">Os dados ficam no armazenamento local deste navegador e não são enviados a nenhum servidor. Limpar os dados do navegador apaga as anotações, então exporte um backup de vez em quando.</p>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button class="btn ghost" onclick="exportData()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Exportar backup .json</button>
+          <button class="btn danger" onclick="clearAll()">Apagar todos os dados</button>
+        </div>
+      </section>
+    </div>
+    <footer>Caderno NOC · uso pessoal</footer>
+  </main>
+</div>
+
+<script>
+const KEY='meu-caderno-noc-v1';
+const EMPTY={profile:{},tools:[],incidents:[],metrics:[],notes:[]};
+let data;
+try{data=Object.assign(structuredClone(EMPTY),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){data=structuredClone(EMPTY)}
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const todayIso=iso(new Date());
+let selected=todayIso;
+
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Não foi possível salvar neste navegador.')}render()}
+function val(id){return $(id).value.trim()}
+function clear(...ids){ids.forEach(id=>$(id).value='')}
+
+function saveProfile(){
+  data.profile={team:val('team'),manager:val('manager'),contacts:$('contacts').value};
+  persist();$('profileSaved').textContent='Salvo';setTimeout(()=>$('profileSaved').textContent='',1800);
+}
+function addTool(){if(!val('tool'))return;data.tools.unshift({title:val('tool'),body:$('toolDesc').value});clear('tool','toolDesc');persist()}
+function addIncident(){if(!val('incident'))return;data.incidents.unshift({title:val('incident'),checks:$('checks').value,escalation:$('escalation').value});clear('incident','checks','escalation');persist()}
+function addMetric(){if(!val('metric'))return;data.metrics.unshift({title:val('metric'),body:$('metricDesc').value});clear('metric','metricDesc');persist()}
+function addNote(){if(!val('subject')&&!val('notes'))return;data.notes.unshift({date:$('date').value,title:val('subject')||'Sem assunto',body:$('notes').value});clear('subject','notes');persist()}
+function removeItem(kind,i){data[kind].splice(i,1);persist()}
+
+function safe(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const trash='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+function fmtDate(s){if(!s)return'';const d=fromIso(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`}
+
+function list(el,kind,items,empty,body){
+  $(el).innerHTML=items.length?items.map((x,i)=>`<div class="entry"><div class="entry-body"><div class="entry-title"><strong>${safe(x.title)}</strong>${x.date?`<span class="tag">${fmtDate(x.date)}</span>`:''}</div>${body(x)}</div><button class="icon-btn" title="Excluir" aria-label="Excluir ${safe(x.title)}" onclick="removeItem('${kind}',${i})">${trash}</button></div>`).join(''):`<p class="empty">${empty}</p>`;
+}
+const plain=x=>x.body?`<p>${safe(x.body)}</p>`:'';
+function incidentBody(x){
+  // compatível com registros antigos que guardavam tudo em "body"
+  if(x.body&&!x.checks&&!x.escalation)return `<p>${safe(x.body)}</p>`;
+  return (x.checks?`<span class="step">Verificações</span><p>${safe(x.checks)}</p>`:'')+(x.escalation?`<span class="step">Escalonamento</span><p>${safe(x.escalation)}</p>`:'');
+}
+
+/* Semana */
+function weekStart(s){const d=fromIso(s);const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return d}
+const DOW=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const MONTHS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function renderWeek(){
+  const start=weekStart(selected);const withNotes=new Set(data.notes.map(n=>n.date));
+  const end=new Date(start);end.setDate(end.getDate()+6);
+  $('weekLabel').textContent=start.getMonth()===end.getMonth()?`${start.getDate()}–${end.getDate()} de ${MONTHS[end.getMonth()]}`:`${start.getDate()} ${MONTHS[start.getMonth()].slice(0,3)} – ${end.getDate()} ${MONTHS[end.getMonth()].slice(0,3)}`;
+  let html='';
+  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const s=iso(d);
+    const cls=['day',withNotes.has(s)?'has':'',s===todayIso?'today':'',s===selected?'sel':''].join(' ');
+    html+=`<button class="${cls}" onclick="selectDate('${s}')" aria-label="${fmtDate(s)}"><small>${DOW[i]}</small><b>${pad(d.getDate())}</b><i></i></button>`}
+  $('days').innerHTML=html;
+}
+function selectDate(s){if(!s)return;selected=s;$('date').value=s;renderWeek()}
+function shiftWeek(n){const d=fromIso(selected);d.setDate(d.getDate()+n);selectDate(iso(d))}
+
+function render(){
+  list('notesList','notes',data.notes,'Nenhuma anotação ainda. A primeira pode ser sobre a apresentação do NOC.',plain);
+  list('incidents','incidents',data.incidents,'Nenhum procedimento registrado.',incidentBody);
+  list('tools','tools',data.tools,'Nenhuma ferramenta registrada.',plain);
+  list('metrics','metrics',data.metrics,'Nenhuma sigla registrada.',plain);
+  $('sNotes').textContent=data.notes.length;$('sIncidents').textContent=data.incidents.length;
+  $('sTools').textContent=data.tools.length;$('sMetrics').textContent=data.metrics.length;
+  $('notesCount').textContent=data.notes.length?`${data.notes.length} registradas`:'';
+  $('incidentsCount').textContent=data.incidents.length||'';$('toolsCount').textContent=data.tools.length||'';$('metricsCount').textContent=data.metrics.length||'';
+  $('shiftLabel').textContent=data.profile.team||'Turno não definido';
+  renderWeek();
+}
+
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`caderno-noc-backup-${todayIso}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function clearAll(){if(confirm('Apagar todas as anotações deste navegador? Isso não pode ser desfeito.')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}
+
+/* Trilho ativo conforme a rolagem */
+const links=[...document.querySelectorAll('.rail a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('section.panel').forEach(s=>io.observe(s));
+
+$('team').value=data.profile.team||'';$('manager').value=data.profile.manager||'';$('contacts').value=data.profile.contacts||'';
+$('todayLabel').textContent=fmtDate(todayIso);
+selectDate(todayIso);render();
+</script>
+</body>
+</html>
